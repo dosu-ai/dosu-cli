@@ -68,6 +68,9 @@ const NANGO_PROBES: Partial<
   azure_devops: [
     { provider: "microsoft-entra-id", providerConfigKey: "microsoft-entra-id" },
     { provider: "azure_devops", providerConfigKey: "azure-devops" },
+    // A Microsoft Entra app, signing in with a client secret or a certificate.
+    { provider: "microsoft-oauth2-cc", providerConfigKey: "microsoft-oauth2-cc" },
+    { provider: "microsoft-oauth2-cc-cert", providerConfigKey: "microsoft-oauth2-cc-cert" },
   ],
 };
 

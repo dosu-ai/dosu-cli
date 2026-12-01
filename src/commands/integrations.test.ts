@@ -210,13 +210,37 @@ describe("integrations status azure_devops", () => {
     expect(output).not.toContain("not connected");
   });
 
-  it("reports not connected when neither probe returns a connection", async () => {
+  it.each([
+    ["a client secret", "microsoft-oauth2-cc"],
+    ["a certificate", "microsoft-oauth2-cc-cert"],
+  ])("reports connected via an Entra app with %s", async (_label, key) => {
     mockLoadConfig.mockReturnValue(validConfig);
-    mockQuery.mockResolvedValueOnce(null).mockResolvedValueOnce(null);
+    mockQuery.mockImplementation((_path: string, input: { providerConfigKey: string }) =>
+      Promise.resolve(input.providerConfigKey === key ? { id: "ado-app" } : null),
+    );
 
     await run("status", "azure_devops");
 
-    expect(mockQuery).toHaveBeenCalledTimes(2);
+    expect(mockQuery.mock.calls.map((call) => call[1])).toContainEqual(
+      expect.objectContaining({ provider: key, providerConfigKey: key }),
+    );
+    const output = allOutput();
+    expect(output).toContain("connected");
+    expect(output).not.toContain("not connected");
+  });
+
+  it("reports not connected when no probe returns a connection", async () => {
+    mockLoadConfig.mockReturnValue(validConfig);
+    mockQuery.mockResolvedValue(null);
+
+    await run("status", "azure_devops");
+
+    expect(mockQuery.mock.calls.map((call) => call[1].provider)).toEqual([
+      "microsoft-entra-id",
+      "azure_devops",
+      "microsoft-oauth2-cc",
+      "microsoft-oauth2-cc-cert",
+    ]);
     expect(allOutput()).toContain("not connected");
   });
 
