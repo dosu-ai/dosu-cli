@@ -1,3 +1,10 @@
+# [0.70.0](https://github.com/dosu-ai/dosu-cli/compare/v0.69.0...v0.70.0) (2026-12-03)
+
+
+### Features
+
+* **rules:** tell agents to read a full document with document_id ([#327](https://github.com/dosu-ai/dosu-cli/issues/327)) ([8c7ccd9](https://github.com/dosu-ai/dosu-cli/commit/8c7ccd983fde6dc131a4f229e4b61650bb6a044f)), closes [dosu-ai/dosu#14180](https://github.com/dosu-ai/dosu/issues/14180)
+
 # [0.69.0](https://github.com/dosu-ai/dosu-cli/compare/v0.68.6...v0.69.0) (2026-11-10)
 
 
