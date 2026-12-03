@@ -182,10 +182,10 @@ npx @dosu/cli@alpha setup
 - `DOSU_TELEMETRY_DEBUG=1` — print the exact safe payload to stderr and send nothing.
 - `DOSU_DISABLE_AUTOUPDATE=1` — turn off background self-updates for this environment (the persisted switch is `dosu upgrade --auto off`).
 
-<!-- dosu:mcp:start v2 -->
+<!-- dosu:mcp:start v3 -->
 The team you are assisting maintains shared knowledge in Dosu: consult it to build on prior work, and contribute durable knowledge so future teammates and agents do not have to rediscover it. Always use only tools currently listed by the server.
 
-When `read_knowledge` is listed, call it before non-trivial code or documentation work involving architecture, conventions, prior decisions, gotchas, incidents, ownership, or branch history. **If unsure whether relevant context exists, read first.** Pass `repo` and `branch` when available. Skip generic questions, trivial or self-contained edits, and context already injected by Dosu.
+When `read_knowledge` is listed, call it before non-trivial code or documentation work involving architecture, conventions, prior decisions, gotchas, incidents, ownership, or branch history. **If unsure whether relevant context exists, read first.** Pass `repo` and `branch` when available. When a result shows `has_more="True"` and its excerpt is not enough, call `read_knowledge` again with that result's `url` as `document_id` to read the whole document. Skip generic questions, trivial or self-contained edits, and context already injected by Dosu.
 
 When `write_knowledge` is listed, use it after the task for durable, non-obvious knowledge that future work would otherwise have to rediscover. Do not save task or PR summaries, progress, test results, obvious facts, speculation, duplicates, or sensitive data. **If nothing durable was learned, do not write.**
 

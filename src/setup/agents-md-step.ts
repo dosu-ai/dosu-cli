@@ -10,7 +10,7 @@ import * as p from "../tui/prompts";
 import { formatSetupSummary } from "./styles";
 
 /** Bump when the section content changes meaningfully; stamped into the start marker. */
-const DOSU_SECTION_VERSION = 2;
+const DOSU_SECTION_VERSION = 3;
 
 export const DOSU_SECTION_START = `<!-- dosu:mcp:start v${DOSU_SECTION_VERSION} -->`;
 export const DOSU_SECTION_END = "<!-- dosu:mcp:end -->";
