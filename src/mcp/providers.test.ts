@@ -58,6 +58,7 @@ describe("provider registry", () => {
       { id: "opencode", name: "OpenCode", local: true },
       { id: "antigravity", name: "Antigravity", local: false },
       { id: "mcporter", name: "MCPorter", local: true },
+      { id: "factory", name: "Factory Droid", local: true },
       { id: "manual", name: "Manual Configuration", local: false },
     ];
 
