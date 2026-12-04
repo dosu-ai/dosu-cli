@@ -1,3 +1,10 @@
+## [0.70.1](https://github.com/dosu-ai/dosu-cli/compare/v0.70.0...v0.70.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* **setup:** label Factory.ai agent as "Factory Droid" ([#328](https://github.com/dosu-ai/dosu-cli/issues/328)) ([35c587a](https://github.com/dosu-ai/dosu-cli/commit/35c587a3b8ca73604d39654aba5ae2f14b4e5fe3))
+
 # [0.70.0](https://github.com/dosu-ai/dosu-cli/compare/v0.69.0...v0.70.0) (2026-12-03)
 
 
