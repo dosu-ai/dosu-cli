@@ -157,7 +157,7 @@ To change a skill, edit `skills/<name>/…` and run `bun run embed:skills` to re
 | `opencode` | OpenCode |
 | `antigravity` | Antigravity |
 | `mcporter` | MCPorter |
-| `factory` | Factory |
+| `factory` | Factory Droid |
 | `manual` | Manual Configuration (prints config to paste yourself) |
 
 ### Non-interactive / agent setup

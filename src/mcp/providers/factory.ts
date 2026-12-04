@@ -3,7 +3,7 @@ import { createJSONProvider } from "./base";
 
 export const FactoryProvider = () =>
   createJSONProvider({
-    providerName: "Factory",
+    providerName: "Factory Droid",
     providerID: "factory",
     local: true,
     priorityValue: 17,
