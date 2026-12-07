@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prepares Factory's machine for this repository's checks, as CI does:
+# Prepares Dark's machine for this repository's checks, as CI does:
 # the Bun version in .bun-version, then the locked dependencies.
 set -euo pipefail
 
@@ -14,8 +14,8 @@ if [[ $(bun --version 2>/dev/null || true) == "$want" ]]; then
   echo "setup: bun $want already installed"
 else
   if [[ $want != "$BUN_PINNED" ]]; then
-    echo "setup: .bun-version is $want but .factory/setup.sh pins $BUN_PINNED;" \
-      "update BUN_PINNED and BUN_ZIP_SHA256 in .factory/setup.sh" >&2
+    echo "setup: .bun-version is $want but .dark/setup.sh pins $BUN_PINNED;" \
+      "update BUN_PINNED and BUN_ZIP_SHA256 in .dark/setup.sh" >&2
     exit 1
   fi
   echo "setup: installing bun $want to /usr/local/bin"
