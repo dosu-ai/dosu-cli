@@ -234,8 +234,6 @@ DOSU_CONFIG_DIR=~/.dosu-work dosu login
 DOSU_CONFIG_DIR=~/.dosu-personal dosu login
 ```
 
-Everything the CLI stores (credentials, logs, sync state) goes in that directory instead of `~/.config/dosu-cli/`. Hooks and status lines installed while it is set keep using that directory. Each agent's own config (MCP entries, hooks, skills) is still one per agent, so the account that last ran `dosu setup` for an agent is the one it uses.
-
 To repoint a published build at a different backend without rebuilding, set any of these runtime overrides:
 
 - `DOSU_WEB_APP_URL_OVERRIDE`
