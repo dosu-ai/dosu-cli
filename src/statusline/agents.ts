@@ -6,6 +6,7 @@
 import { homedir } from "node:os";
 import { join } from "node:path";
 import {
+  configDirAssignments,
   devEnvAssignments,
   devSelfCommand,
   readHookConfig,
@@ -29,11 +30,17 @@ export interface StatuslineAgent {
 
 const RENDER_ARGS = "knowledge statusline render --agent";
 
-/** The command written into the agent config. Dev installs pin this working copy, prefixed with
- * `env` rather than bare `NAME=value` assignments because Cursor spawns the command without a
- * shell (shell-style argument splitting only), where a leading assignment is not an executable. */
+/** The command written into the agent config. Env goes behind `env` rather than bare `NAME=value`
+ * assignments because Cursor spawns the command without a shell (shell-style argument splitting
+ * only), where a leading assignment is not an executable. A `DOSU_CONFIG_DIR` override rides
+ * along so the status line reads the installing account's state; dev installs also pin this
+ * working copy. */
 export function statuslineCommand(agentId: string): string {
-  if (process.env.DOSU_DEV !== "true") return `dosu ${RENDER_ARGS} ${agentId}`;
+  if (process.env.DOSU_DEV !== "true") {
+    const env = configDirAssignments();
+    const prefix = env.length > 0 ? `env ${env.join(" ")} ` : "";
+    return `${prefix}dosu ${RENDER_ARGS} ${agentId}`;
+  }
   return `env ${devEnvAssignments().join(" ")} ${devSelfCommand()} ${RENDER_ARGS} ${agentId}`;
 }
 

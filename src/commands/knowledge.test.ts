@@ -20,6 +20,7 @@ vi.mock("../client/trpc", () => ({
 const mockLoadConfig = vi.fn();
 vi.mock("../config/config", () => ({
   loadConfig: (...args: unknown[]) => mockLoadConfig(...args),
+  getConfigDirOverride: () => undefined,
 }));
 
 const mockRunSync = vi.fn();

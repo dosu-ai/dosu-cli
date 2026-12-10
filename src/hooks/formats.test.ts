@@ -97,6 +97,7 @@ describe("hookCommand", () => {
     "SUPABASE_URL_OVERRIDE",
     "SUPABASE_ANON_KEY",
     "SUPABASE_ANON_KEY_OVERRIDE",
+    "DOSU_CONFIG_DIR",
   ] as const;
   let savedEnv: Record<string, string | undefined>;
 
@@ -117,6 +118,26 @@ describe("hookCommand", () => {
 
   it("returns the stable PATH-resolved command outside dev mode", () => {
     expect(hookCommand()).toBe(HOOK_COMMAND);
+  });
+
+  it("inlines a DOSU_CONFIG_DIR override so agent-spawned runs use the same account", () => {
+    process.env.DOSU_CONFIG_DIR = "/home/me/.dosu-b";
+    const command = hookCommand();
+    expect(command).toBe(`DOSU_CONFIG_DIR='/home/me/.dosu-b' ${HOOK_COMMAND}`);
+    expect(isDosuHookCommand(command)).toBe(true);
+  });
+
+  it("escapes single quotes in the DOSU_CONFIG_DIR path", () => {
+    process.env.DOSU_CONFIG_DIR = "/tmp/it's dosu";
+    expect(hookCommand()).toBe(`DOSU_CONFIG_DIR='/tmp/it'\\''s dosu' ${HOOK_COMMAND}`);
+  });
+
+  it("carries a DOSU_CONFIG_DIR override into the dev command too", () => {
+    process.env.DOSU_DEV = "true";
+    process.env.DOSU_CONFIG_DIR = "/home/me/.dosu-b";
+    expect(hookCommand().startsWith("DOSU_DEV=true DOSU_CONFIG_DIR='/home/me/.dosu-b' ")).toBe(
+      true,
+    );
   });
 
   it("pins the current working copy with the dev env inline in dev mode", () => {

@@ -1,11 +1,13 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { isAbsolute, join, resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   bindAccountIdentity,
   type Config,
   emptyConfig,
+  getConfigDir,
+  getConfigDirOverride,
   getConfigPath,
   isAuthenticated,
   isTokenExpired,
@@ -101,6 +103,58 @@ describe("config", () => {
         delete process.env.DOSU_DEV;
       }
     }
+  });
+
+  describe("DOSU_CONFIG_DIR", () => {
+    const origOverride = process.env.DOSU_CONFIG_DIR;
+    const origDev = process.env.DOSU_DEV;
+
+    afterEach(() => {
+      if (origOverride === undefined) delete process.env.DOSU_CONFIG_DIR;
+      else process.env.DOSU_CONFIG_DIR = origOverride;
+      if (origDev === undefined) delete process.env.DOSU_DEV;
+      else process.env.DOSU_DEV = origDev;
+    });
+
+    it("uses the directory itself, with no dosu-cli suffix", () => {
+      const dir = join(tempDir, "account-b");
+      process.env.DOSU_CONFIG_DIR = dir;
+      expect(getConfigDir()).toBe(dir);
+      expect(getConfigPath()).toBe(join(dir, "config.json"));
+      expect(existsSync(dir)).toBe(true);
+    });
+
+    it("wins over DOSU_DEV and XDG_CONFIG_HOME", () => {
+      const dir = join(tempDir, "account-b");
+      process.env.DOSU_CONFIG_DIR = dir;
+      process.env.DOSU_DEV = "true";
+      expect(getConfigDir()).toBe(dir);
+    });
+
+    it("resolves a relative path to an absolute one", () => {
+      process.env.DOSU_CONFIG_DIR = "relative-dosu";
+      expect(getConfigDirOverride()).toBe(resolve("relative-dosu"));
+      expect(isAbsolute(getConfigDir())).toBe(true);
+    });
+
+    it("ignores a blank value", () => {
+      process.env.DOSU_CONFIG_DIR = "   ";
+      expect(getConfigDirOverride()).toBeUndefined();
+      expect(getConfigDir()).toBe(join(tempDir, "dosu-cli"));
+    });
+
+    it("keeps each directory's credentials separate", () => {
+      process.env.DOSU_CONFIG_DIR = join(tempDir, "account-a");
+      saveConfig(makeTestConfig({ access_token: "tok-a", refresh_token: "ref-a", expires_at: 1 }));
+      process.env.DOSU_CONFIG_DIR = join(tempDir, "account-b");
+      expect(loadConfig().active_account).toBeUndefined();
+      saveConfig(makeTestConfig({ access_token: "tok-b", refresh_token: "ref-b", expires_at: 1 }));
+
+      process.env.DOSU_CONFIG_DIR = join(tempDir, "account-a");
+      expect(loadConfig().active_account?.session.access_token).toBe("tok-a");
+      delete process.env.DOSU_CONFIG_DIR;
+      expect(loadConfig().active_account).toBeUndefined();
+    });
   });
 
   it("loadConfig returns empty config when file does not exist", () => {

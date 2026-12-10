@@ -32,6 +32,7 @@ beforeEach(() => {
 afterEach(() => {
   rmSync(fakeHome, { recursive: true, force: true });
   delete process.env.CLAUDE_CONFIG_DIR;
+  delete process.env.DOSU_CONFIG_DIR;
   if (ORIG_DOSU_DEV === undefined) delete process.env.DOSU_DEV;
   else process.env.DOSU_DEV = ORIG_DOSU_DEV;
 });
@@ -50,6 +51,15 @@ describe("statuslineCommand", () => {
   it("is the stable PATH-resolved command outside dev mode", () => {
     expect(statuslineCommand("claude")).toBe("dosu knowledge statusline render --agent claude");
     expect(isDosuStatuslineCommand(statuslineCommand("cursor"))).toBe(true);
+  });
+
+  it("carries a DOSU_CONFIG_DIR override behind `env`", () => {
+    process.env.DOSU_CONFIG_DIR = "/home/me/.dosu-b";
+    const command = statuslineCommand("cursor");
+    expect(command).toBe(
+      "env DOSU_CONFIG_DIR='/home/me/.dosu-b' dosu knowledge statusline render --agent cursor",
+    );
+    expect(isDosuStatuslineCommand(command)).toBe(true);
   });
 
   it("pins the working copy behind `env` in dev mode, so a shell-less spawn still works", () => {
