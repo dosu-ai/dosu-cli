@@ -1,3 +1,10 @@
+# [0.71.0](https://github.com/dosu-ai/dosu-cli/compare/v0.70.1...v0.71.0) (2026-12-10)
+
+
+### Features
+
+* **config:** add DOSU_CONFIG_DIR to run multiple accounts side by side ([#331](https://github.com/dosu-ai/dosu-cli/issues/331)) ([da70bbc](https://github.com/dosu-ai/dosu-cli/commit/da70bbc567dea640ed61d71e241e79ee698b8276))
+
 ## [0.70.1](https://github.com/dosu-ai/dosu-cli/compare/v0.70.0...v0.70.1) (2026-12-04)
 
 
