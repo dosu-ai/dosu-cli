@@ -178,6 +178,7 @@ npx @dosu/cli@alpha setup
 ### Other runtime env
 
 - `DOSU_DEV=true` — isolates the CLI's config dir to `~/.config/dosu-cli-dev/` so dev runs don't clobber prod credentials. Does **not** switch URLs (URLs are build-time-baked; use `*_OVERRIDE` for that).
+- `DOSU_CONFIG_DIR=/path` — use this directory for all CLI state instead of `~/.config/dosu-cli/`, so several accounts can live side by side. Takes precedence over `DOSU_DEV` and `XDG_CONFIG_HOME`.
 - `DO_NOT_TRACK=1` or `DOSU_TELEMETRY_DISABLED=1` — master disable for all telemetry.
 - `DOSU_TELEMETRY_DEBUG=1` — print the exact safe payload to stderr and send nothing.
 - `DOSU_DISABLE_AUTOUPDATE=1` — turn off background self-updates for this environment (the persisted switch is `dosu upgrade --auto off`).

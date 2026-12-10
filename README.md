@@ -227,6 +227,13 @@ and controls.
 
 Credentials and the selected deployment live in `~/.config/dosu-cli/config.json`. Set `DOSU_DEV=true` to isolate config under `~/.config/dosu-cli-dev/`.
 
+To keep more than one Dosu account on the same machine, give each its own state directory with `DOSU_CONFIG_DIR`:
+
+```bash
+DOSU_CONFIG_DIR=~/.dosu-work dosu login
+DOSU_CONFIG_DIR=~/.dosu-personal dosu login
+```
+
 To repoint a published build at a different backend without rebuilding, set any of these runtime overrides:
 
 - `DOSU_WEB_APP_URL_OVERRIDE`

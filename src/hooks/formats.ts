@@ -2,6 +2,7 @@
  * helpers, an existing file that does not parse ABORTS: rewriting would destroy user settings. */
 
 import { existsSync, readFileSync } from "node:fs";
+import { getConfigDirOverride } from "../config/config";
 import {
   getBackendURL,
   getSupabaseAnonKey,
@@ -28,10 +29,23 @@ const DEV_HOOK_ENV: ReadonlyArray<{ name: string; resolve: () => string }> = [
   { name: "SUPABASE_ANON_KEY_OVERRIDE", resolve: getSupabaseAnonKey },
 ];
 
+/** Single-quotes a value for a POSIX shell or a shell-style argument splitter. */
+function shellQuote(value: string): string {
+  return `'${value.replaceAll("'", `'\\''`)}'`;
+}
+
+/** `DOSU_CONFIG_DIR='…'` when that override is active, else nothing. Agents spawn hooks and status
+ * lines without the shell env that set it, so the command must carry it or every run would act
+ * on the default account instead of the one that installed it. */
+export function configDirAssignments(): string[] {
+  const dir = getConfigDirOverride();
+  return dir ? [`DOSU_CONFIG_DIR=${shellQuote(dir)}`] : [];
+}
+
 /** `NAME='value'` assignments a dev-mode command needs so a run from any cwd hits the same
  * endpoints as this working copy. Shared by the hook and status-line installers. */
 export function devEnvAssignments(): string[] {
-  const env = ["DOSU_DEV=true"];
+  const env = ["DOSU_DEV=true", ...configDirAssignments()];
   for (const { name, resolve } of DEV_HOOK_ENV) {
     const value = resolve();
     if (value) env.push(`${name}='${value}'`);
@@ -45,10 +59,13 @@ export function devSelfCommand(): string {
   return [command, ...baseArgs].map((part) => `'${part}'`).join(" ");
 }
 
-/** The command `hooks enable` writes. Dev installs pin the working copy by absolute path with
+/** The command `hooks enable` writes. A `DOSU_CONFIG_DIR` override is inlined ahead of it (the
+ * plain command, and so the Codex trust hash, is unchanged without one). Dev installs pin the working copy by absolute path with
  * env inline so hook-triggered runs exercise the code under development, not the PATH `dosu`. */
 export function hookCommand(): string {
-  if (process.env.DOSU_DEV !== "true") return HOOK_COMMAND;
+  if (process.env.DOSU_DEV !== "true") {
+    return [...configDirAssignments(), HOOK_COMMAND].join(" ");
+  }
   return `${devEnvAssignments().join(" ")} ${devSelfCommand()} knowledge sync --quiet --detach`;
 }
 

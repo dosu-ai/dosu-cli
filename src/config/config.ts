@@ -13,7 +13,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { migrateLegacyConfig } from "./config-v1-migration";
 import { getAccessTokenUserID } from "./identity";
 import {
@@ -70,9 +70,21 @@ export function updateTarget(cfg: Config, target: AccountTarget): void {
   cfg.active_account.target = { ...cfg.active_account.target, ...target };
 }
 
+/** `DOSU_CONFIG_DIR`, resolved to an absolute path, or `undefined` when unset or blank. It names
+ * the state directory itself (no `dosu-cli` suffix) so several accounts can coexist on one
+ * machine, each with its own credentials, locks, logs, and sync state. */
+export function getConfigDirOverride(): string | undefined {
+  const dir = process.env.DOSU_CONFIG_DIR?.trim();
+  return dir ? resolve(dir) : undefined;
+}
+
 /** Separate config dirs for dev (`DOSU_DEV=true`, dosu-cli-dev) and production (dosu-cli) so
- * testing against a dev stack never clobbers real credentials. */
+ * testing against a dev stack never clobbers real credentials. An explicit `DOSU_CONFIG_DIR`
+ * wins over both. */
 export function getConfigDir(): string {
+  const override = getConfigDirOverride();
+  if (override) return override;
+
   const dirName = process.env.DOSU_DEV === "true" ? "dosu-cli-dev" : "dosu-cli";
 
   const xdgConfig = process.env.XDG_CONFIG_HOME;
