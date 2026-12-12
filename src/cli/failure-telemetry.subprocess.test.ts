@@ -560,6 +560,76 @@ describe("failure telemetry (subprocess)", () => {
   });
 });
 
+describe("deployments list --json with a saved organization (subprocess)", () => {
+  /** An organization the account can see that is not the saved one. */
+  const OTHER_ORG = "55555555-5555-4555-8555-555555555555";
+
+  function orgRoute(orgIds: string[]): Route {
+    return (path, input) => {
+      if (path === "workspaces.listForOrg") return { data: [] };
+      if (path === "organization.getOrganizations") {
+        return { data: orgIds.map((org_id) => ({ org_id, name: `Org ${org_id.slice(0, 4)}` })) };
+      }
+      return defaultRoute(path, input);
+    };
+  }
+
+  function expectQueriesOnly(paths: string[]): void {
+    expect(trpcCalls().map((r) => r.path)).toEqual(paths);
+    expect(trpcCalls().every((r) => r.method === "GET")).toBe(true);
+    expect(requests.some((r) => r.method !== "GET" && !r.path.startsWith("/ph-api/"))).toBe(false);
+  }
+
+  it("fails with ORG_UNAVAILABLE when the saved organization is not the account's", async () => {
+    const before = selectLibraryA();
+    route = orgRoute([OTHER_ORG]);
+
+    const res = await runCli(["deployments", "list", "--json"]);
+
+    expect(res.status).toBe(1);
+    expect(res.stdout).toBe("");
+    expect(res.stderr).toContain("The saved organization is not available to this account.");
+    expect(res.stderr).toContain("dosu setup");
+    expectQueriesOnly(["workspaces.listForOrg", "organization.getOrganizations"]);
+    expect(trpcCalls("workspaces.listForOrg")[0]?.input).toBe(ORG);
+    expect(readFileSync(configPath, "utf8")).toBe(before);
+    expectFailureEvent("deployments list", "ORG_UNAVAILABLE");
+    expect(sentryBodies()).toEqual([]);
+  });
+
+  it("prints [] and exits 0 for an accessible organization with no deployments", async () => {
+    const before = selectLibraryA();
+    route = orgRoute([OTHER_ORG, ORG]);
+
+    const res = await runCli(["deployments", "list", "--json"]);
+
+    expect(res.status, res.stderr).toBe(0);
+    expect(res.stderr).toBe("");
+    expect(JSON.parse(res.stdout)).toEqual([]);
+    expectQueriesOnly(["workspaces.listForOrg", "organization.getOrganizations"]);
+    expect(readFileSync(configPath, "utf8")).toBe(before);
+    expect(onlyEvent().properties).toMatchObject({
+      command: "deployments list",
+      result: "success",
+      exit_code: 0,
+    });
+    expect(sentryBodies()).toEqual([]);
+  });
+
+  it("lists the MCP deployment IDs of an accessible organization", async () => {
+    const before = selectLibraryA();
+
+    const res = await runCli(["deployments", "list", "--json"]);
+
+    expect(res.status, res.stderr).toBe(0);
+    expect(res.stderr).toBe("");
+    const out = JSON.parse(res.stdout) as Array<{ deployment_id: string }>;
+    expect(out.map((d) => d.deployment_id)).toEqual([DEP_A, DEP_A2]);
+    expectQueriesOnly(["workspaces.listForOrg"]);
+    expect(readFileSync(configPath, "utf8")).toBe(before);
+  });
+});
+
 describe("failure telemetry with an unreachable collector (subprocess)", () => {
   let blackhole: TcpServer;
   let blackholeURL = "";
